@@ -211,6 +211,7 @@ Projeto utiliza **Conventional Commits** em inglês:
 | 13 | `feat: add patient detail screen with measurement history and alert indicators` | Tela de detalhes com histórico e indicadores visuais de nível clínico |
 | 14 | `feat: add HAS and diabetes measurement forms with inline clinical alerts` | Formulários de aferição com feedback clínico em tempo real |
 | 15 | `feat: wire full navigation flow from identification to measurement forms` | Fluxo completo: identificação → detalhes → formulários de aferição |
+| 16 | `feat: add patient edit and delete` | Edição de nome e condições via bottom sheet modal; exclusão com confirmação via Alert nativo |
 
 ---
 
@@ -225,6 +226,8 @@ Projeto utiliza **Conventional Commits** em inglês:
 **Alertas clínicos inline:** os formulários de HAS e Diabetes calculam e exibem um alerta colorido em tempo real conforme o usuário digita os valores, antes mesmo de salvar. Os limites seguem referências clínicas da hipertensão (JNC/ESC) e diabetes (SBD/ADA): sistólica ≥ 130 = elevada, ≥ 180 = crise; glicemia em jejum ≥ 126 = alterada, ≥ 300 = crítica.
 
 **Fluxo de navegação pós-identificação:** após salvar o paciente em `identificar.tsx`, o app navega diretamente para a tela de detalhes daquele paciente (`router.replace`), evitando que o usuário volte para o formulário de identificação com o botão de retorno.
+
+**Edição e exclusão de pacientes:** a edição abre um bottom sheet modal (componente `Modal` do React Native com `animationType="slide"`) sobreposto à tela de detalhes, sem criar uma nova rota. Permite alterar nome e condições; o SUS não é editável por ser o ID do documento no Firestore. A exclusão usa `Alert.alert` nativo com ação destrutiva — o documento é removido do Firestore e o app retorna ao dashboard via `router.replace`, impedindo navegação de volta para uma tela de paciente inexistente.
 
 ---
 

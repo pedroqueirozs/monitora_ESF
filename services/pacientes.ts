@@ -1,4 +1,4 @@
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { Paciente, Condicao } from '@/types/paciente';
 
@@ -20,4 +20,13 @@ export const salvarPaciente = async ({ nome, sus, condicoes, agenteId }: SalvarP
     const paciente: Paciente = { sus, nome, condicoes, agenteCriadorId: agenteId, criadoEm: now, updatedAt: now };
     await setDoc(ref, paciente);
   }
+};
+
+export const atualizarPaciente = async (sus: string, nome: string, condicoes: Condicao[]) => {
+  const ref = doc(db, 'pacientes', sus);
+  await updateDoc(ref, { nome, condicoes, updatedAt: new Date().toISOString() });
+};
+
+export const excluirPaciente = async (sus: string) => {
+  await deleteDoc(doc(db, 'pacientes', sus));
 };
