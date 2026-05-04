@@ -10,7 +10,6 @@ import {
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Logo } from '@/components/Logo';
 import { InputField } from '@/components/InputField';
 import { login, registerWithName } from '@/services/auth';
 
@@ -55,7 +54,8 @@ export default function LoginScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.header}>
-          <Logo />
+          <Text style={styles.appName}>MONITORA ESF</Text>
+          <Text style={styles.appTagline}>Sistema de Apoio à Saúde da Família</Text>
         </View>
 
         <ScrollView
@@ -153,19 +153,33 @@ function translateFirebaseError(code: string): string {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#1565C0',
+    backgroundColor: '#00695C',
   },
   flex: {
     flex: 1,
   },
   header: {
-    flex: 0.42,
+    flex: 0.38,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
+    gap: 8,
+  },
+  appName: {
+    fontSize: 28,
+    fontWeight: '900',
+    color: '#fff',
+    letterSpacing: 2,
+  },
+  appTagline: {
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.75)',
+    fontWeight: '500',
+    letterSpacing: 0.3,
+    textAlign: 'center',
   },
   formWrapper: {
-    flex: 0.58,
+    flex: 0.62,
     backgroundColor: '#fff',
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
@@ -197,13 +211,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   button: {
-    backgroundColor: '#1565C0',
+    backgroundColor: '#00695C',
     borderRadius: 12,
     height: 52,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 8,
-    shadowColor: '#1565C0',
+    shadowColor: '#00695C',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 8,
@@ -227,7 +241,7 @@ const styles = StyleSheet.create({
     color: '#757575',
   },
   toggleLink: {
-    color: '#1565C0',
+    color: '#00695C',
     fontWeight: '700',
   },
 });

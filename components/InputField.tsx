@@ -26,7 +26,7 @@ export function InputField({ label, icon, isPassword, ...props }: Props) {
         <Ionicons
           name={icon}
           size={18}
-          color={focused ? '#1565C0' : '#9E9E9E'}
+          color={focused ? '#00695C' : '#9E9E9E'}
           style={styles.icon}
         />
         <TextInput
@@ -72,8 +72,8 @@ const styles = StyleSheet.create({
     height: 50,
   },
   containerFocused: {
-    borderColor: '#1565C0',
-    backgroundColor: '#EEF4FF',
+    borderColor: '#00695C',
+    backgroundColor: '#E0F2F1',
   },
   icon: {
     marginRight: 10,

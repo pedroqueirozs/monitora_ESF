@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#1565C0',
+    backgroundColor: '#00695C',
   },
   title: {
     fontSize: 20,
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#1565C0',
+    backgroundColor: '#00695C',
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 4,
