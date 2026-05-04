@@ -118,18 +118,23 @@ app/                     ← telas (Expo Router)
   (auth)/                ← grupo de rotas públicas
     login.tsx            ← login e cadastro de agente (mesma tela, toggle)
   (app)/                 ← grupo de rotas protegidas
-    dashboard.tsx        ← lista de pacientes
-    identificar.tsx      ← identificação/cadastro do paciente
+    dashboard.tsx        ← lista de pacientes com busca em tempo real
+    identificar.tsx      ← identificação/cadastro do paciente com salvamento no Firestore
 
 components/              ← componentes reutilizáveis de UI
   InputField.tsx         ← campo de formulário com ícone e estado de foco
+  PacienteCard.tsx       ← card do paciente com nome, SUS mascarado e badges de condição
 
 context/                 ← contextos React
   AuthContext.tsx        ← estado global de autenticação (user, loading)
 
+hooks/                   ← hooks personalizados
+  use-pacientes.ts       ← listener em tempo real da coleção de pacientes no Firestore
+
 services/                ← comunicação com serviços externos
   firebase.ts            ← inicialização do Firebase (app, auth, db)
   auth.ts                ← funções: login, registerWithName, logout
+  pacientes.ts           ← salvarPaciente (cria ou atualiza pelo SUS)
 
 types/                   ← tipagens TypeScript
   agente.ts
@@ -199,6 +204,18 @@ Projeto utiliza **Conventional Commits** em inglês:
 | 6 | `feat: add Logo and InputField reusable components` | Componentes reutilizáveis |
 | 7 | `feat: redesign login screen, add name field on register, show agent name on dashboard` | Redesign da tela de login, campo de nome no cadastro |
 | 8 | `feat: replace primary color with teal and remove logo in favor of typography` | Identidade visual final |
+| 9 | `feat: add patient Firestore service and real-time hook` | Serviço de CRUD de pacientes e hook com `onSnapshot` |
+| 10 | `feat: implement patient CRUD with list, search, and identification form` | Dashboard com lista/busca, formulário de identificação conectado ao Firestore |
+
+---
+
+### Decisões técnicas relevantes
+
+**SUS como ID do documento no Firestore:** o número do SUS é único por cidadão brasileiro, tornando-o um identificador natural. Usar o SUS como ID evita duplicatas sem necessidade de validação adicional e simplifica consultas.
+
+**`onSnapshot` para lista de pacientes:** a lista do dashboard usa um listener em tempo real (`onSnapshot`) em vez de uma consulta única. Isso significa que qualquer novo paciente cadastrado por outro agente aparece automaticamente na lista, sem necessidade de recarregar a tela.
+
+**Merge no `setDoc`:** ao identificar um paciente que já existe, o sistema atualiza apenas as condições e o `updatedAt`, preservando o nome e o histórico de aferições. Isso evita sobrescrever dados importantes por engano.
 
 ---
 
