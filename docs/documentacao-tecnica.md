@@ -206,6 +206,11 @@ Projeto utiliza **Conventional Commits** em inglês:
 | 8 | `feat: replace primary color with teal and remove logo in favor of typography` | Identidade visual final |
 | 9 | `feat: add patient Firestore service and real-time hook` | Serviço de CRUD de pacientes e hook com `onSnapshot` |
 | 10 | `feat: implement patient CRUD with list, search, and identification form` | Dashboard com lista/busca, formulário de identificação conectado ao Firestore |
+| 11 | `feat: add clinical alert constants and NumericField component` | Limites clínicos configuráveis e campo numérico reutilizável com unidade |
+| 12 | `feat: add measurement Firestore service and real-time hooks` | Serviço de aferições e hooks `usePaciente` / `useAfericoes` |
+| 13 | `feat: add patient detail screen with measurement history and alert indicators` | Tela de detalhes com histórico e indicadores visuais de nível clínico |
+| 14 | `feat: add HAS and diabetes measurement forms with inline clinical alerts` | Formulários de aferição com feedback clínico em tempo real |
+| 15 | `feat: wire full navigation flow from identification to measurement forms` | Fluxo completo: identificação → detalhes → formulários de aferição |
 
 ---
 
@@ -216,6 +221,10 @@ Projeto utiliza **Conventional Commits** em inglês:
 **`onSnapshot` para lista de pacientes:** a lista do dashboard usa um listener em tempo real (`onSnapshot`) em vez de uma consulta única. Isso significa que qualquer novo paciente cadastrado por outro agente aparece automaticamente na lista, sem necessidade de recarregar a tela.
 
 **Merge no `setDoc`:** ao identificar um paciente que já existe, o sistema atualiza apenas as condições e o `updatedAt`, preservando o nome e o histórico de aferições. Isso evita sobrescrever dados importantes por engano.
+
+**Alertas clínicos inline:** os formulários de HAS e Diabetes calculam e exibem um alerta colorido em tempo real conforme o usuário digita os valores, antes mesmo de salvar. Os limites seguem referências clínicas da hipertensão (JNC/ESC) e diabetes (SBD/ADA): sistólica ≥ 130 = elevada, ≥ 180 = crise; glicemia em jejum ≥ 126 = alterada, ≥ 300 = crítica.
+
+**Fluxo de navegação pós-identificação:** após salvar o paciente em `identificar.tsx`, o app navega diretamente para a tela de detalhes daquele paciente (`router.replace`), evitando que o usuário volte para o formulário de identificação com o botão de retorno.
 
 ---
 
