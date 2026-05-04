@@ -1,78 +1,134 @@
 import { useState } from 'react';
 import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
   View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { InputField } from '@/components/InputField';
+import { useAuth } from '@/context/AuthContext';
+import { salvarPaciente } from '@/services/pacientes';
+import { Condicao } from '@/types/paciente';
 
-type Condicoes = {
-  hipertensao: boolean;
-  diabetes: boolean;
-};
+const CONDICOES: { key: Condicao; label: string }[] = [
+  { key: 'HAS', label: 'Hipertensão (HAS)' },
+  { key: 'DIABETES', label: 'Diabetes' },
+];
 
-export default function LoginScreen() {
+export default function IdentificarScreen() {
+  const { user } = useAuth();
+  const router = useRouter();
+
   const [nome, setNome] = useState('');
   const [sus, setSus] = useState('');
-  const [condicoes, setCondicoes] = useState<Condicoes>({
-    hipertensao: false,
-    diabetes: false,
-  });
+  const [condicoes, setCondicoes] = useState<Condicao[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const toggleCondicao = (key: keyof Condicoes) => {
-    setCondicoes(prev => ({ ...prev, [key]: !prev[key] }));
+  const toggleCondicao = (key: Condicao) => {
+    setCondicoes(prev =>
+      prev.includes(key) ? prev.filter(c => c !== key) : [...prev, key],
+    );
   };
 
-  const handleAbrirFormularios = () => {
-    // navegação para os formulários
+  const handleSalvar = async () => {
+    if (!nome.trim()) { setError('Informe o nome do paciente.'); return; }
+    if (sus.length !== 15) { setError('O número do SUS deve ter 15 dígitos.'); return; }
+    if (condicoes.length === 0) { setError('Selecione ao menos uma condição.'); return; }
+
+    setError('');
+    setLoading(true);
+    try {
+      await salvarPaciente({ nome: nome.trim(), sus, condicoes, agenteId: user!.uid });
+      router.back();
+    } catch {
+      setError('Erro ao salvar. Verifique sua conexão e tente novamente.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>MONITORA ESF</Text>
-
-        <Text style={styles.label}>Nome Completo:</Text>
-        <TextInput
-          style={styles.input}
-          value={nome}
-          onChangeText={setNome}
-          placeholder=""
-        />
-
-        <Text style={styles.label}>Número do SUS:</Text>
-        <TextInput
-          style={styles.input}
-          value={sus}
-          onChangeText={setSus}
-          keyboardType="numeric"
-          placeholder=""
-        />
-
-        <Text style={styles.sectionTitle}>Você está em tratamento de:</Text>
-
-        <TouchableOpacity style={styles.checkboxRow} onPress={() => toggleCondicao('hipertensao')}>
-          <View style={styles.checkbox}>
-            {condicoes.hipertensao && <View style={styles.checkboxMark} />}
-          </View>
-          <Text style={styles.checkboxLabel}>Hipertensão (HAS)</Text>
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} hitSlop={8}>
+          <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
+        <Text style={styles.headerTitle}>Identificar Paciente</Text>
+        <View style={{ width: 24 }} />
+      </View>
 
-        <TouchableOpacity style={styles.checkboxRow} onPress={() => toggleCondicao('diabetes')}>
-          <View style={styles.checkbox}>
-            {condicoes.diabetes && <View style={styles.checkboxMark} />}
-          </View>
-          <Text style={styles.checkboxLabel}>Diabetes</Text>
-        </TouchableOpacity>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <InputField
+            label="Nome Completo"
+            icon="person-outline"
+            value={nome}
+            onChangeText={setNome}
+            autoCapitalize="words"
+            placeholder="Nome do paciente"
+          />
 
-        <TouchableOpacity style={styles.button} onPress={handleAbrirFormularios}>
-          <Text style={styles.buttonText}>Abrir Formulários</Text>
-        </TouchableOpacity>
+          <InputField
+            label="Número do SUS"
+            icon="card-outline"
+            value={sus}
+            onChangeText={t => setSus(t.replace(/\D/g, '').slice(0, 15))}
+            keyboardType="numeric"
+            placeholder="15 dígitos"
+          />
 
-      </ScrollView>
+          <Text style={styles.sectionTitle}>Condições em tratamento</Text>
+
+          {CONDICOES.map(({ key, label }) => {
+            const checked = condicoes.includes(key);
+            return (
+              <TouchableOpacity
+                key={key}
+                style={styles.checkboxRow}
+                onPress={() => toggleCondicao(key)}
+                activeOpacity={0.7}
+              >
+                <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
+                  {checked && <Ionicons name="checkmark" size={14} color="#fff" />}
+                </View>
+                <Text style={styles.checkboxLabel}>{label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+
+          {error !== '' && (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          )}
+
+          <TouchableOpacity
+            style={[styles.button, loading && styles.buttonDisabled]}
+            onPress={handleSalvar}
+            disabled={loading}
+          >
+            {loading
+              ? <ActivityIndicator color="#fff" />
+              : <Text style={styles.buttonText}>Salvar e continuar</Text>
+            }
+          </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -80,82 +136,95 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#F5F7F6',
+  },
+  flex: {
+    flex: 1,
+  },
+  header: {
+    backgroundColor: '#00695C',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+  },
+  headerTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#fff',
   },
   content: {
     padding: 20,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
-    marginBottom: 24,
-  },
-  label: {
-    fontSize: 14,
-    color: '#333',
-    marginBottom: 6,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#999',
-    borderRadius: 4,
-    height: 42,
-    paddingHorizontal: 10,
-    marginBottom: 16,
-    fontSize: 14,
-    color: '#333',
-    backgroundColor: '#fff',
+    paddingBottom: 40,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
-    marginTop: 8,
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#424242',
     marginBottom: 14,
+    marginTop: 4,
   },
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 10,
+    borderWidth: 1.5,
+    borderColor: '#E0E0E0',
   },
   checkbox: {
-    width: 18,
-    height: 18,
-    borderWidth: 1.5,
-    borderColor: '#555',
-    marginRight: 10,
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: '#BDBDBD',
+    marginRight: 12,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#fff',
   },
-  checkboxMark: {
-    width: 10,
-    height: 10,
-    backgroundColor: '#333',
+  checkboxChecked: {
+    backgroundColor: '#00695C',
+    borderColor: '#00695C',
   },
   checkboxLabel: {
     fontSize: 15,
-    color: '#333',
+    color: '#1A1A1A',
+    fontWeight: '500',
+  },
+  errorBox: {
+    backgroundColor: '#FFEBEE',
+    borderRadius: 8,
+    padding: 12,
+    marginTop: 8,
+    marginBottom: 4,
+  },
+  errorText: {
+    color: '#C62828',
+    fontSize: 13,
   },
   button: {
     backgroundColor: '#00695C',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 4,
-    alignSelf: 'flex-start',
-    marginTop: 20,
-    marginBottom: 40,
+    borderRadius: 12,
+    height: 52,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 24,
+    shadowColor: '#00695C',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  buttonDisabled: {
+    opacity: 0.7,
   },
   buttonText: {
     color: '#fff',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  footer: {
-    fontSize: 11,
-    color: '#555',
-    textTransform: 'uppercase',
-    lineHeight: 16,
+    fontSize: 16,
+    fontWeight: '700',
   },
 });
