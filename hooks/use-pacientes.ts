@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react';
-import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { collection, query, orderBy, where, onSnapshot } from 'firebase/firestore';
 import { db } from '@/services/firebase';
+import { useAuth } from '@/context/AuthContext';
 import { Paciente } from '@/types/paciente';
 
 export function usePacientes() {
+  const { user } = useAuth();
   const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const q = query(collection(db, 'pacientes'), orderBy('updatedAt', 'desc'));
+    if (!user) return;
+    const q = query(
+      collection(db, 'pacientes'),
+      where('agenteCriadorId', '==', user.uid),
+      orderBy('updatedAt', 'desc'),
+    );
     const unsubscribe = onSnapshot(
       q,
       snap => {
@@ -18,7 +25,7 @@ export function usePacientes() {
       () => setLoading(false),
     );
     return unsubscribe;
-  }, []);
+  }, [user]);
 
   return { pacientes, loading };
 }
