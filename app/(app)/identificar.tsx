@@ -47,7 +47,7 @@ export default function IdentificarScreen() {
     setLoading(true);
     try {
       await salvarPaciente({ nome: nome.trim(), sus, condicoes, agenteId: user!.uid });
-      router.back();
+      router.replace({ pathname: '/(app)/paciente/[sus]', params: { sus, nome: nome.trim() } });
     } catch {
       setError('Erro ao salvar. Verifique sua conexão e tente novamente.');
     } finally {

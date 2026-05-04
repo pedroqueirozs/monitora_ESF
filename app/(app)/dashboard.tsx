@@ -63,7 +63,7 @@ export default function DashboardScreen() {
           renderItem={({ item }) => (
             <PacienteCard
               paciente={item}
-              onPress={() => {}}
+              onPress={() => router.push({ pathname: '/(app)/paciente/[sus]', params: { sus: item.sus, nome: item.nome } })}
             />
           )}
           contentContainerStyle={styles.list}
