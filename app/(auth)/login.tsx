@@ -2,17 +2,20 @@ import { useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { login, register } from '@/services/auth';
+import { Logo } from '@/components/Logo';
+import { InputField } from '@/components/InputField';
+import { login, registerWithName } from '@/services/auth';
 
 export default function LoginScreen() {
+  const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
@@ -20,15 +23,15 @@ export default function LoginScreen() {
   const [error, setError] = useState('');
 
   const handleSubmit = async () => {
-    if (!email || !password) {
-      setError('Preencha e-mail e senha.');
+    if (!email || !password || (isRegistering && !nome)) {
+      setError('Preencha todos os campos.');
       return;
     }
     setError('');
     setLoading(true);
     try {
       if (isRegistering) {
-        await register(email, password);
+        await registerWithName(nome, email, password);
       } else {
         await login(email, password);
       }
@@ -39,54 +42,97 @@ export default function LoginScreen() {
     }
   };
 
+  const toggleMode = () => {
+    setIsRegistering(v => !v);
+    setError('');
+    setNome('');
+  };
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
       <KeyboardAvoidingView
+        style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.inner}
       >
-        <Text style={styles.title}>MONITORA ESF</Text>
-        <Text style={styles.subtitle}>
-          {isRegistering ? 'Cadastro de Agente' : 'Acesso do Agente de Saúde'}
-        </Text>
+        <View style={styles.header}>
+          <Logo />
+        </View>
 
-        <Text style={styles.label}>E-mail</Text>
-        <TextInput
-          style={styles.input}
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-
-        <Text style={styles.label}>Senha</Text>
-        <TextInput
-          style={styles.input}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
-
-        {error !== '' && <Text style={styles.error}>{error}</Text>}
-
-        <TouchableOpacity style={styles.button} onPress={handleSubmit} disabled={loading}>
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.buttonText}>
-              {isRegistering ? 'Cadastrar' : 'Entrar'}
-            </Text>
-          )}
-        </TouchableOpacity>
-
-        <TouchableOpacity onPress={() => { setIsRegistering(v => !v); setError(''); }}>
-          <Text style={styles.toggle}>
-            {isRegistering
-              ? 'Já tem uma conta? Entrar'
-              : 'Não tem conta? Cadastrar'}
+        <ScrollView
+          style={styles.formWrapper}
+          contentContainerStyle={styles.formContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <Text style={styles.formTitle}>
+            {isRegistering ? 'Criar conta' : 'Entrar'}
           </Text>
-        </TouchableOpacity>
+          <Text style={styles.formSubtitle}>
+            {isRegistering
+              ? 'Preencha os dados para se cadastrar'
+              : 'Acesse sua conta de agente de saúde'}
+          </Text>
+
+          {isRegistering && (
+            <InputField
+              label="Nome completo"
+              icon="person-outline"
+              value={nome}
+              onChangeText={setNome}
+              autoCapitalize="words"
+              placeholder="Seu nome"
+            />
+          )}
+
+          <InputField
+            label="E-mail"
+            icon="mail-outline"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            placeholder="agente@email.com"
+          />
+
+          <InputField
+            label="Senha"
+            icon="lock-closed-outline"
+            value={password}
+            onChangeText={setPassword}
+            isPassword
+            placeholder="••••••"
+          />
+
+          {error !== '' && (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          )}
+
+          <TouchableOpacity
+            style={[styles.button, loading && styles.buttonDisabled]}
+            onPress={handleSubmit}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>
+                {isRegistering ? 'Cadastrar' : 'Entrar'}
+              </Text>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.toggleContainer} onPress={toggleMode}>
+            <Text style={styles.toggleText}>
+              {isRegistering ? 'Já tem uma conta? ' : 'Não tem conta? '}
+              <Text style={styles.toggleLink}>
+                {isRegistering ? 'Entrar' : 'Cadastrar'}
+              </Text>
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -105,63 +151,83 @@ function translateFirebaseError(code: string): string {
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#1565C0',
   },
-  inner: {
+  flex: {
     flex: 1,
-    padding: 24,
+  },
+  header: {
+    flex: 0.42,
     justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
   },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#555',
-    marginBottom: 32,
-  },
-  label: {
-    fontSize: 14,
-    color: '#333',
-    marginBottom: 6,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#999',
-    borderRadius: 4,
-    height: 44,
-    paddingHorizontal: 12,
-    marginBottom: 16,
-    fontSize: 15,
-    color: '#333',
+  formWrapper: {
+    flex: 0.58,
     backgroundColor: '#fff',
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
   },
-  error: {
-    color: '#c62828',
+  formContent: {
+    padding: 28,
+    paddingTop: 32,
+    flexGrow: 1,
+  },
+  formTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#1a1a1a',
+    marginBottom: 4,
+  },
+  formSubtitle: {
     fontSize: 13,
-    marginBottom: 12,
+    color: '#757575',
+    marginBottom: 28,
+  },
+  errorBox: {
+    backgroundColor: '#FFEBEE',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 16,
+  },
+  errorText: {
+    color: '#C62828',
+    fontSize: 13,
   },
   button: {
     backgroundColor: '#1565C0',
-    paddingVertical: 14,
-    borderRadius: 4,
+    borderRadius: 12,
+    height: 52,
+    justifyContent: 'center',
     alignItems: 'center',
     marginTop: 8,
-    marginBottom: 20,
+    shadowColor: '#1565C0',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  buttonDisabled: {
+    opacity: 0.7,
   },
   buttonText: {
     color: '#fff',
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
-  toggle: {
-    color: '#1565C0',
+  toggleContainer: {
+    marginTop: 24,
+    alignItems: 'center',
+  },
+  toggleText: {
     fontSize: 14,
-    textAlign: 'center',
+    color: '#757575',
+  },
+  toggleLink: {
+    color: '#1565C0',
+    fontWeight: '700',
   },
 });

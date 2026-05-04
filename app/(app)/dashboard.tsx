@@ -17,7 +17,9 @@ export default function DashboardScreen() {
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.agente}>{user?.email}</Text>
+      <Text style={styles.agente}>
+        Olá, {user?.displayName ?? user?.email}
+      </Text>
 
       <View style={styles.empty}>
         <Text style={styles.emptyText}>Nenhum paciente cadastrado.</Text>
