@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "SistemaDeColeta",
-    "slug": "SistemaDeColeta",
+    "name": "Monitora ESF",
+    "slug": "monitora-esf",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "sistemadecoleta",
+    "scheme": "monitora-esf",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {

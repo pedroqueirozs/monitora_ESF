@@ -33,7 +33,7 @@ export default function LoginScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>SISTEMA DE APOIO À COLETA DE DADOS PARA ESF</Text>
+        <Text style={styles.title}>MONITORA ESF</Text>
 
         <Text style={styles.label}>Nome Completo:</Text>
         <TextInput

@@ -45,7 +45,7 @@ export default function LoginScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.inner}
       >
-        <Text style={styles.title}>SISTEMA DE APOIO À COLETA DE DADOS PARA ESF</Text>
+        <Text style={styles.title}>MONITORA ESF</Text>
         <Text style={styles.subtitle}>
           {isRegistering ? 'Cadastro de Agente' : 'Acesso do Agente de Saúde'}
         </Text>
