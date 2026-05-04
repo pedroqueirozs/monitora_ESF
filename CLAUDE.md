@@ -106,6 +106,10 @@ App abre
 
 **Diabetes:** glicemia em jejum, pré-prandial, pós-prandial (30–600 mg/dL), HbA1c (3–20%), observações
 
+## Documentação técnica
+
+O arquivo `docs/documentacao-tecnica.md` deve ser mantido atualizado a cada nova funcionalidade implementada. Ele é escrito em português e serve para o usuário apresentar/explicar o projeto. Sempre que uma nova biblioteca for adicionada, uma decisão de arquitetura for tomada ou uma funcionalidade relevante for concluída, atualizar esse arquivo.
+
 ## Convenções
 
 - Commits em inglês, padrão conventional commits (`feat:`, `fix:`, `chore:`, `refactor:`)
