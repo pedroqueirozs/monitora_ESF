@@ -212,6 +212,7 @@ Projeto utiliza **Conventional Commits** em inglês:
 | 14 | `feat: add HAS and diabetes measurement forms with inline clinical alerts` | Formulários de aferição com feedback clínico em tempo real |
 | 15 | `feat: wire full navigation flow from identification to measurement forms` | Fluxo completo: identificação → detalhes → formulários de aferição |
 | 16 | `feat: add patient edit and delete` | Edição de nome e condições via bottom sheet modal; exclusão com confirmação via Alert nativo |
+| 17 | `feat: add measurement edit and delete` | Edição e exclusão de aferições individuais diretamente no histórico do paciente |
 
 ---
 
