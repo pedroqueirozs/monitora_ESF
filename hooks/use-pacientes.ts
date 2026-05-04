@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { collection, query, orderBy, where, onSnapshot } from 'firebase/firestore';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { Paciente } from '@/types/paciente';
@@ -14,12 +14,14 @@ export function usePacientes() {
     const q = query(
       collection(db, 'pacientes'),
       where('agenteCriadorId', '==', user.uid),
-      orderBy('updatedAt', 'desc'),
     );
     const unsubscribe = onSnapshot(
       q,
       snap => {
-        setPacientes(snap.docs.map(d => d.data() as Paciente));
+        const lista = snap.docs
+          .map(d => d.data() as Paciente)
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+        setPacientes(lista);
         setLoading(false);
       },
       () => setLoading(false),

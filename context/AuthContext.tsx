@@ -5,9 +5,10 @@ import { auth } from '@/services/firebase';
 type AuthContextType = {
   user: User | null;
   loading: boolean;
+  reloadUser: () => void;
 };
 
-const AuthContext = createContext<AuthContextType>({ user: null, loading: true });
+const AuthContext = createContext<AuthContextType>({ user: null, loading: true, reloadUser: () => {} });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -15,14 +16,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      setUser(firebaseUser);
+      setUser(firebaseUser ? { ...firebaseUser } as User : null);
       setLoading(false);
     });
     return unsubscribe;
   }, []);
 
+  const reloadUser = () => {
+    if (auth.currentUser) setUser({ ...auth.currentUser } as User);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading }}>
+    <AuthContext.Provider value={{ user, loading, reloadUser }}>
       {children}
     </AuthContext.Provider>
   );

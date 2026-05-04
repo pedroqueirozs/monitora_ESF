@@ -1,19 +1,21 @@
+import { InputField } from '@/components/InputField';
+import { login, registerWithName } from '@/services/auth';
+import { useAuth } from '@/context/AuthContext';
 import { useState } from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { InputField } from '@/components/InputField';
-import { login, registerWithName } from '@/services/auth';
 
 export default function LoginScreen() {
+  const { reloadUser } = useAuth();
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,6 +33,7 @@ export default function LoginScreen() {
     try {
       if (isRegistering) {
         await registerWithName(nome, email, password);
+        reloadUser();
       } else {
         await login(email, password);
       }
@@ -55,7 +58,7 @@ export default function LoginScreen() {
       >
         <View style={styles.header}>
           <Text style={styles.appName}>MONITORA ESF</Text>
-          <Text style={styles.appTagline}>Sistema de Apoio à Saúde da Família</Text>
+          <Text style={styles.appTagline}>Sistema de Apoio à coleta de dados para ESF</Text>
         </View>
 
         <ScrollView
